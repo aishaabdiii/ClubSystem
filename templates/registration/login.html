@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | Club Management System</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #e6f7fc, #bfe3f2);
+      padding: 20px;
+    }
+    .card {
+      display: flex;
+      width: 100%;
+      max-width: 900px;
+      min-height: 520px;
+      background: #ffffff;
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0, 120, 160, 0.25);
+    }
+    .welcome {
+      width: 45%;
+      background: linear-gradient(135deg, #00b4ff, #00e5ff);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 30px;
+      border-radius: 0 160px 160px 0;
+    }
+    .welcome h2 { font-size: 34px; margin-bottom: 10px; }
+    .welcome .system { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+    .welcome p { font-size: 14px; opacity: 0.95; }
+    .login-side {
+      width: 55%;
+      padding: 50px 55px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .login-side h1 { text-align: center; font-size: 38px; color: #333333; margin-bottom: 30px; }
+    .field { position: relative; margin-bottom: 20px; }
+    .field input {
+      width: 100%;
+      padding: 15px 50px 15px 18px;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      background: #eef3f6;
+      font-size: 16px;
+      outline: none;
+    }
+    .field input:focus { border-color: #00b4ff; background: #ffffff; }
+    .field svg { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; fill: #333333; }
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(90deg, #012a4a, #00c6ff);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn:hover { opacity: 0.9; }
+    .error {
+      background: #fde8e8;
+      color: #b42318;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      text-align: center;
+    }
+    @media (max-width: 700px) {
+      .card { flex-direction: column; }
+      .welcome { width: 100%; border-radius: 0 0 80px 80px; padding: 30px 20px; }
+      .login-side { width: 100%; padding: 30px 25px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="welcome">
+      <h2>Hello, Welcome</h2>
+      <div class="system">Club Management System</div>
+      <p>Manage clubs, members and attendance in one place.</p>
+    </div>
+    <div class="login-side">
+      <h1>Login</h1>
+      {% if form.errors %}
+        <div class="error">Wrong username or password.</div>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="field">
+          <input type="text" name="username" placeholder="Username" value="{{ form.username.value|default:'' }}" required autofocus>
+          <svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>
+        </div>
+        <div class="field">
+          <input type="password" name="password" placeholder="Password" required>
+          <svg viewBox="0 0 24 24"><path d="M17 9V7a5 5 0 0 0-10 0v2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-8-2a3 3 0 0 1 6 0v2H9z"/></svg>
+        </div>
+        <button class="btn" type="submit">Login</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  :root {
+    --primary: #00b4ff;
+    --secondary: #012a4a;
+    --accent: #00e5ff;
+    --header-color: #ffffff;
+    --header-branding-color: #ffffff;
+    --breadcrumbs-bg: #0089c7;
+    --link-fg: #0077b6;
+    --link-hover-color: #012a4a;
+    --button-bg: #00a6e0;
+    --button-hover-bg: #0089c7;
+    --default-button-bg: #012a4a;
+    --default-button-hover-bg: #00b4ff;
+  }
+  #header {
+    background: linear-gradient(90deg, #012a4a, #00b4ff) !important;
+  }
+  .module caption, .inline-group h2 {
+    background: linear-gradient(90deg, #012a4a, #00b4ff) !important;
+    color: #ffffff !important;
+  }
+  .module {
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .button, input[type=submit], input[type=button], a.button {
+    border-radius: 20px;
+  }
+</style>
+{% endblock %}
