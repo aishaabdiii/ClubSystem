@@ -88,3 +88,28 @@ def attendance_report(request):
         percent = round(present * 100 / total) if total else 0
         rows.append({'meeting': meeting, 'total': total, 'present': present, 'percent': percent})
     return render(request, 'attendance_report.html', {'rows': rows})
+
+@login_required
+@user_passes_test(is_student)
+def my_meetings(request):
+    from datetime import date
+    club_ids = Membership.objects.filter(student=request.user).values_list('club_id', flat=True)
+    meetings = Meeting.objects.filter(club_id__in=club_ids).select_related('club').order_by('-meeting_date')
+    marked = set(Attendance.objects.filter(student=request.user, present=True).values_list('meeting_id', flat=True))
+    rows = []
+    for m in meetings:
+        rows.append({'meeting': m, 'present': m.id in marked, 'open': m.meeting_date <= date.today()})
+    return render(request, 'my_meetings.html', {'rows': rows})
+
+
+@login_required
+@user_passes_test(is_student)
+def check_in(request, meeting_id):
+    from datetime import date
+    if request.method == 'POST':
+        meeting = get_object_or_404(Meeting, id=meeting_id)
+        is_member = Membership.objects.filter(student=request.user, club=meeting.club).exists()
+        if is_member and meeting.meeting_date <= date.today():
+            Attendance.objects.update_or_create(meeting=meeting, student=request.user, defaults={'present': True})
+            messages.success(request, 'You are marked present for ' + meeting.club.name + '.')
+    return redirect('my_meetings')
