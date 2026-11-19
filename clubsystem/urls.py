@@ -10,4 +10,7 @@ urlpatterns = [
     path('meetings/<int:meeting_id>/attendance/', views.mark_attendance, name='mark_attendance'),
     path('login/', auth_views.LoginView.as_view(), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('clubs/', views.club_list, name='club_list'),
+    path('clubs/join/<int:club_id>/', views.join_club, name='join_club'),
+    path('clubs/leave/<int:club_id>/', views.leave_club, name='leave_club'),
 ]

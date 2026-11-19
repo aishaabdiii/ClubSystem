@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Clubs | Club Management System</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
+body { background: #e6f7fc; color: #012a4a; }
+.topbar { background: #012a4a; color: #fff; padding: 16px 40px; display: flex; justify-content: space-between; align-items: center; }
+.back { color: #fff; text-decoration: none; border: 1px solid #fff; padding: 8px 18px; border-radius: 20px; font-size: 13px; }
+.container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+h2 { margin-bottom: 20px; }
+.panel { background: #fff; border-radius: 20px; padding: 25px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; color: #0077b6; padding: 10px 8px; border-bottom: 2px solid #eef6fa; }
+td { padding: 13px 8px; border-bottom: 1px solid #eef6fa; }
+.msg { background: #d9f7e8; color: #0b7a4b; padding: 12px; border-radius: 12px; margin-bottom: 15px; }
+.btn { border: none; padding: 8px 18px; border-radius: 20px; cursor: pointer; color: #fff; }
+.join { background: #0077b6; }
+.leave { background: #d64545; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>Clubs</h1>
+  <a class="back" href="{% url 'dashboard' %}">Back to Dashboard</a>
+</div>
+<div class="container">
+  <h2>All Clubs</h2>
+  {% for message in messages %}
+    <div class="msg">{{ message }}</div>
+  {% endfor %}
+  <div class="panel">
+    <table>
+      <tr><th>Club</th><th>Members</th><th>Action</th></tr>
+      {% for club in clubs %}
+      <tr>
+        <td>{{ club.name }}</td>
+        <td>{{ club.member_count }}</td>
+        <td>
+          {% if not user.is_staff %}
+            {% if club.id in joined %}
+              <form method="post" action="{% url 'leave_club' club.id %}">
+                {% csrf_token %}
+                <button class="btn leave">Leave</button>
+              </form>
+            {% else %}
+              <form method="post" action="{% url 'join_club' club.id %}">
+                {% csrf_token %}
+                <button class="btn join">Join</button>
+              </form>
+            {% endif %}
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3">No clubs yet. Add some in the admin panel.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+</body>
+</html>

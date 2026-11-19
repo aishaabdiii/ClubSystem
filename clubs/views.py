@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from django.db.models import Count
@@ -7,6 +8,10 @@ from .models import Club, Membership, Meeting, Attendance
 
 def is_admin(user):
     return user.is_staff
+
+
+def is_student(user):
+    return not user.is_staff
 
 
 @login_required
@@ -43,3 +48,30 @@ def mark_attendance(request, meeting_id):
     marked = {a.student_id: a.present for a in meeting.attendance.all()}
     rows = [{'student': m, 'present': marked.get(m.id, True)} for m in members]
     return render(request, 'mark_attendance.html', {'meeting': meeting, 'rows': rows})
+
+
+@login_required
+def club_list(request):
+    clubs = Club.objects.annotate(member_count=Count('memberships')).order_by('name')
+    joined = set(Membership.objects.filter(student=request.user).values_list('club_id', flat=True))
+    return render(request, 'club_list.html', {'clubs': clubs, 'joined': joined})
+
+
+@login_required
+@user_passes_test(is_student)
+def join_club(request, club_id):
+    if request.method == 'POST':
+        club = get_object_or_404(Club, id=club_id)
+        Membership.objects.get_or_create(student=request.user, club=club)
+        messages.success(request, 'You joined ' + club.name + '.')
+    return redirect('club_list')
+
+
+@login_required
+@user_passes_test(is_student)
+def leave_club(request, club_id):
+    if request.method == 'POST':
+        club = get_object_or_404(Club, id=club_id)
+        Membership.objects.filter(student=request.user, club=club).delete()
+        messages.success(request, 'You left ' + club.name + '.')
+    return redirect('club_list')
