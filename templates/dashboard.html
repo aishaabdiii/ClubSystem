@@ -50,7 +50,7 @@
     <div class="user">
               {% if user.is_staff %}
       <a class="logout" style="text-decoration:none;" href="{% url 'meeting_list' %}">Meetings</a>
-      <a class="logout" style="text-decoration:none;" href="/admin/">Admin panel</a>
+      <a class="logout" style="text-decoration:none;" href="/admin/">Admin panel</a><a class="logout" style="text-decoration:none;" href="{% url 'attendance_report' %}">Reports</a>
       {% endif %}
       <a class="logout" style="text-decoration:none;" href="{% url 'club_list' %}">Clubs</a>
       <span>{{ user.get_full_name|default:user.username }}{% if user.is_staff %} (Admin){% else %} (Student){% endif %}</span>

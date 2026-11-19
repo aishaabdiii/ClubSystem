@@ -13,4 +13,5 @@ urlpatterns = [
     path('clubs/', views.club_list, name='club_list'),
     path('clubs/join/<int:club_id>/', views.join_club, name='join_club'),
     path('clubs/leave/<int:club_id>/', views.leave_club, name='leave_club'),
+    path('reports/attendance/', views.attendance_report, name='attendance_report'),
 ]
