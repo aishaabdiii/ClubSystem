@@ -52,10 +52,17 @@ def mark_attendance(request, meeting_id):
 
 @login_required
 def club_list(request):
+    q = request.GET.get('q', '').strip()
+    status = request.GET.get('status', 'all')
     clubs = Club.objects.annotate(member_count=Count('memberships')).order_by('name')
     joined = set(Membership.objects.filter(student=request.user).values_list('club_id', flat=True))
-    return render(request, 'club_list.html', {'clubs': clubs, 'joined': joined})
-
+    if q:
+        clubs = clubs.filter(name__icontains=q)
+    if status == 'joined':
+        clubs = clubs.filter(id__in=joined)
+    elif status == 'not_joined':
+        clubs = clubs.exclude(id__in=joined)
+    return render(request, 'club_list.html', {'clubs': clubs, 'joined': joined, 'q': q, 'status': status})
 
 @login_required
 @user_passes_test(is_student)

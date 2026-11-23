@@ -18,6 +18,10 @@ td { padding: 13px 8px; border-bottom: 1px solid #eef6fa; }
 .btn { border: none; padding: 8px 18px; border-radius: 20px; cursor: pointer; color: #fff; }
 .join { background: #0077b6; }
 .leave { background: #d64545; }
+.search { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.search input, .search select { padding: 10px 14px; border: 1px solid #bcd; border-radius: 20px; font-size: 14px; }
+.search input { flex: 1; min-width: 200px; }
+.clear { align-self: center; color: #0077b6; text-decoration: none; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -27,6 +31,16 @@ td { padding: 13px 8px; border-bottom: 1px solid #eef6fa; }
 </div>
 <div class="container">
   <h2>All Clubs</h2>
+  <form method="get" class="search">
+    <input type="text" name="q" placeholder="Search clubs by name" value="{{ q }}">
+     <select name="status" onchange="this.form.submit()">
+      <option value="all" {% if status == 'all' %}selected{% endif %}>All clubs</option>
+      <option value="joined" {% if status == 'joined' %}selected{% endif %}>My clubs</option>
+      <option value="not_joined" {% if status == 'not_joined' %}selected{% endif %}>Not joined</option>
+    </select>
+    <button class="btn join" type="submit">Search</button>
+    <a class="clear" href="{% url 'club_list' %}">Clear</a>
+  </form>
   {% for message in messages %}
     <div class="msg">{{ message }}</div>
   {% endfor %}
