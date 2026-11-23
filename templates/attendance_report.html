@@ -24,6 +24,14 @@ td { padding: 13px 8px; border-bottom: 1px solid #eef6fa; }
 </div>
 <div class="container">
   <h2>Attendance per Meeting</h2>
+  <form method="get" style="margin-bottom:20px;">
+    <select name="club" onchange="this.form.submit()" style="padding:10px 14px;border:1px solid #bcd;border-radius:20px;font-size:14px;">
+      <option value="">All clubs</option>
+      {% for c in clubs %}
+      <option value="{{ c.id }}" {% if club_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
   <div class="panel">
     <table>
       <tr><th>Club</th><th>Date</th><th>Present</th><th>Members</th><th>Attendance</th></tr>

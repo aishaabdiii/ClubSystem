@@ -88,14 +88,17 @@ def leave_club(request, club_id):
 def attendance_report(request):
     if not request.user.is_staff:
         return redirect('dashboard')
+    club_id = request.GET.get('club', '')
+    meetings = Meeting.objects.select_related('club').order_by('-meeting_date')
+    if club_id:
+        meetings = meetings.filter(club_id=club_id)
     rows = []
-    for meeting in Meeting.objects.select_related('club').order_by('-meeting_date'):
+    for meeting in meetings:
         total = Membership.objects.filter(club=meeting.club).count()
         present = meeting.attendance.filter(present=True).count()
         percent = round(present * 100 / total) if total else 0
         rows.append({'meeting': meeting, 'total': total, 'present': present, 'percent': percent})
-    return render(request, 'attendance_report.html', {'rows': rows})
-
+    return render(request, 'attendance_report.html', {'rows': rows, 'clubs': Club.objects.order_by('name'), 'club_id': club_id})
 @login_required
 @user_passes_test(is_student)
 def my_meetings(request):
