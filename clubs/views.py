@@ -123,3 +123,22 @@ def check_in(request, meeting_id):
             Attendance.objects.update_or_create(meeting=meeting, student=request.user, defaults={'present': True})
             messages.success(request, 'You are marked present for ' + meeting.club.name + '.')
     return redirect('my_meetings')
+
+@login_required
+def student_summary(request):
+    if not request.user.is_staff:
+        return redirect('dashboard')
+    from datetime import date
+    from django.db.models import Q
+    q = request.GET.get('q', '').strip()
+    students = User.objects.filter(is_staff=False).order_by('first_name', 'username')
+    if q:
+        students = students.filter(Q(username__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q))
+    rows = []
+    for s in students:
+        club_ids = Membership.objects.filter(student=s).values_list('club_id', flat=True)
+        held = Meeting.objects.filter(club_id__in=club_ids, meeting_date__lte=date.today()).count()
+        attended = Attendance.objects.filter(student=s, present=True, meeting__club_id__in=club_ids, meeting__meeting_date__lte=date.today()).count()
+        percent = round(attended * 100 / held) if held else 0
+        rows.append({'name': s.get_full_name() or s.username, 'username': s.username, 'held': held, 'attended': attended, 'percent': percent})
+    return render(request, 'student_summary.html', {'rows': rows, 'q': q})

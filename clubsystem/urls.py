@@ -16,4 +16,5 @@ urlpatterns = [
     path('reports/attendance/', views.attendance_report, name='attendance_report'),
     path('my-meetings/', views.my_meetings, name='my_meetings'),
     path('my-meetings/<int:meeting_id>/checkin/', views.check_in, name='check_in'),
+    path('reports/students/', views.student_summary, name='student_summary'),
 ]
