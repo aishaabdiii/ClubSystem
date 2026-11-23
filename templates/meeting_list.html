@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clubs | Club Management System</title>
+<title>Meetings | Club Management System</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
 body { background: linear-gradient(135deg, #e6f7fc, #bfe3f2); min-height: 100vh; color: #012a4a; }
@@ -12,60 +12,43 @@ body { background: linear-gradient(135deg, #e6f7fc, #bfe3f2); min-height: 100vh;
 .back { color: #fff; text-decoration: none; border: 1px solid #fff; padding: 8px 18px; border-radius: 20px; font-size: 13px; }
 .back:hover { background: rgba(255,255,255,0.25); }
 .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
-h2 { font-size: 26px; color: #012a4a; margin-bottom: 20px; }
+h2 { font-size: 26px; margin-bottom: 20px; }
 .panel { background: #fff; border-radius: 20px; padding: 25px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-size: 13px; color: #0077b6; padding: 10px 8px; border-bottom: 2px solid #eef6fa; }
 td { padding: 13px 8px; border-bottom: 1px solid #eef6fa; font-size: 15px; }
-.badge { padding: 5px 12px; border-radius: 15px; font-size: 13px; background: #d9f7e8; color: #0b7a4b; }
-.msg { background: #d9f7e8; color: #0b7a4b; padding: 12px 16px; border-radius: 12px; margin-bottom: 15px; }
-.btn { border: none; padding: 8px 18px; border-radius: 20px; font-size: 13px; cursor: pointer; color: #fff; }
-.join { background: #0077b6; }
-.leave { background: #d64545; }
+.tag { padding: 5px 12px; border-radius: 15px; font-size: 13px; }
+.done { background: #d9f7e8; color: #0b7a4b; }
+.todo { background: #ffe9cc; color: #b45f06; }
+.btn { background: linear-gradient(90deg, #012a4a, #00b4ff); color: #fff; text-decoration: none; padding: 8px 18px; border-radius: 20px; font-size: 13px; }
 </style>
 </head>
 <body>
 <div class="topbar">
-  <h1>Clubs</h1>
-  <a class="back" href="{% url 'dashboard' %}">Back to Dashboard</a>
+  <h1>Club Management System</h1>
+  <a class="back" href="{% url 'dashboard' %}">&larr; Dashboard</a>
 </div>
-
 <div class="container">
-  <h2>All Clubs</h2>
-
-  {% for message in messages %}
-    <div class="msg">{{ message }}</div>
-  {% endfor %}
-
+  <h2>Meetings and attendance</h2>
   <div class="panel">
     <table>
+      <tr><th>Club</th><th>Date</th><th>Venue</th><th>Attendance</th><th></th></tr>
+      {% for m in meetings %}
       <tr>
-        <th>Club</th>
-        <th>Members</th>
-        <th>Action</th>
-      </tr>
-      {% for club in clubs %}
-      <tr>
-        <td>{{ club.name }}</td>
-        <td><span class="badge">{{ club.member_count }}</span></td>
+        <td>{{ m.club.name }}</td>
+        <td>{{ m.meeting_date }}</td>
+        <td>{{ m.venue }}</td>
         <td>
-          {% if not user.is_staff %}
-            {% if club.id in joined %}
-              <form method="post" action="{% url 'leave_club' club.id %}">
-                {% csrf_token %}
-                <button class="btn leave">Leave</button>
-              </form>
-            {% else %}
-              <form method="post" action="{% url 'join_club' club.id %}">
-                {% csrf_token %}
-                <button class="btn join">Join</button>
-              </form>
-            {% endif %}
+          {% if m.marked %}
+            <span class="tag done">{{ m.marked }} recorded</span>
+          {% else %}
+            <span class="tag todo">Not marked</span>
           {% endif %}
         </td>
+        <td><a class="btn" href="{% url 'mark_attendance' m.id %}">Mark attendance</a></td>
       </tr>
       {% empty %}
-      <tr><td colspan="3">No clubs yet. Add some in the admin panel.</td></tr>
+      <tr><td colspan="5">No meetings yet. Add some in the admin panel.</td></tr>
       {% endfor %}
     </table>
   </div>
