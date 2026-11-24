@@ -17,4 +17,5 @@ urlpatterns = [
     path('my-meetings/', views.my_meetings, name='my_meetings'),
     path('my-meetings/<int:meeting_id>/checkin/', views.check_in, name='check_in'),
     path('reports/students/', views.student_summary, name='student_summary'),
+    path('reports/members/', views.membership_list, name='membership_list'),
 ]

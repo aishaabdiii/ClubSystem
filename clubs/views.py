@@ -142,3 +142,16 @@ def student_summary(request):
         percent = round(attended * 100 / held) if held else 0
         rows.append({'name': s.get_full_name() or s.username, 'username': s.username, 'held': held, 'attended': attended, 'percent': percent})
     return render(request, 'student_summary.html', {'rows': rows, 'q': q})
+
+@login_required
+def membership_list(request):
+    if not request.user.is_staff:
+        return redirect('dashboard')
+    club_id = request.GET.get('club', '')
+    memberships = Membership.objects.select_related('student', 'club').order_by('club__name', 'student__first_name', 'student__username')
+    if club_id:
+        memberships = memberships.filter(club_id=club_id)
+    rows = []
+    for m in memberships:
+        rows.append({'club': m.club.name, 'name': m.student.get_full_name() or m.student.username, 'username': m.student.username, 'joined': m.date_joined})
+    return render(request, 'membership_list.html', {'rows': rows, 'clubs': Club.objects.order_by('name'), 'club_id': club_id})
