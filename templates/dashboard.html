@@ -64,6 +64,7 @@
 
   <div class="container">
     <h2 class="welcome">Welcome, {{ user.first_name|default:user.username }}</h2>
+    {% if user.groups.exists %}<p style="margin:-10px 0 20px; color:#0077b6;">Group: {% for g in user.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 
     <div class="cards">
       <div class="stat"><div class="num">{{ total_clubs }}</div><div class="label">Clubs</div></div>
